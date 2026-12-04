@@ -36,7 +36,7 @@
     let driveToken=null;
     let tokenClient=null;
 
-    function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
+    function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML.replace(/"/g,'&quot;');}
 
     async function loadStores(){
       const {data,error}=await sb.from('stores').select('id,name,slug,description,whatsapp,cover_url').eq('active',true).order('created_at',{ascending:false});
@@ -100,10 +100,35 @@
           <label>Precio<input name="price" type="number" min="0" step="0.01" placeholder="0.00"></label>
           <label>Descripción<textarea name="description" rows="3"></textarea></label>
           <label>Foto del producto (se sube a tu Google Drive)<input name="photo" type="file" accept="image/*"></label>
-          <button class="button button-green" type="submit">Agregar producto</button>
+          <button class="button button-green" type="submit" id="productSubmitBtn">Agregar producto</button>
         </form>
-        <div id="myProducts"></div>`;
+        <div id="myProducts"></div>
+        <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:800">Editar datos de la tienda</summary>
+          <form id="storeEditForm" style="margin-top:10px">
+            <label>Nombre de la tienda<input name="name" value="${esc(store.name)}" required></label>
+            <label>WhatsApp, con código de país<input name="whatsapp" value="${esc(store.whatsapp)}" required></label>
+            <label>Descripción<textarea name="description" rows="3">${esc(store.description)}</textarea></label>
+            <label>Nueva foto de portada (opcional, se sube a tu Google Drive)<input name="cover" type="file" accept="image/*"></label>
+            <button class="button button-light" type="submit">Guardar cambios</button>
+          </form>
+        </details>`;
       document.getElementById('logoutBtn').onclick=async()=>{await sb.auth.signOut();openPanel();};
+      document.getElementById('storeEditForm').addEventListener('submit',async e=>{
+        e.preventDefault();
+        try{
+          const f=new FormData(e.target);
+          const update={name:f.get('name').trim(),whatsapp:String(f.get('whatsapp')).replace(/\D/g,''),description:f.get('description').trim()};
+          const cover=f.get('cover');
+          if(cover&&cover.size){
+            showMsg('Subiendo portada a Google Drive…',true);
+            update.cover_url=await uploadToDrive(cover);
+          }
+          const {error}=await sb.from('stores').update(update).eq('id',store.id);
+          if(error){showMsg(error.message,false);return;}
+          showMsg('Tienda actualizada.',true);
+          openPanel();
+        }catch(err){showMsg('Error inesperado: '+err.message,false);}
+      });
       document.getElementById('productForm').addEventListener('submit',async e=>{
         e.preventDefault();
         try{
@@ -115,14 +140,20 @@
             showMsg('Subiendo foto a Google Drive…',true);
             imageUrl=await uploadToDrive(photo);
           }
-          const {error}=await sb.from('products').insert({
-            store_id:store.id,
+          const editingId=window._editingProductId;
+          const existing=editingId?(window._products||[]).find(p=>p.id===editingId):null;
+          const payload={
             name:f.get('name').trim(),
             price:price===''?null:Number(price),
             description:f.get('description').trim(),
-            image_url:imageUrl
-          });
+            image_url:imageUrl||existing?.image_url||null
+          };
+          const {error}= editingId
+            ? await sb.from('products').update(payload).eq('id',editingId)
+            : await sb.from('products').insert({...payload,store_id:store.id});
           if(error){showMsg(error.message,false);return;}
+          window._editingProductId=null;
+          document.getElementById('productSubmitBtn').textContent='Agregar producto';
           e.target.reset();
           loadMyProducts(store.id);
         }catch(err){showMsg('Error inesperado: '+err.message,false);}
@@ -130,10 +161,21 @@
       loadMyProducts(store.id);
     }
 
+    function editProduct(i){
+      const p=(window._products||[])[i];
+      if(!p)return;
+      window._editingProductId=p.id;
+      const form=document.getElementById('productForm');
+      form.name.value=p.name;
+      form.price.value=p.price??'';
+      form.description.value=p.description||'';
+      document.getElementById('productSubmitBtn').textContent='Guardar cambios del producto';
+      form.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+
     function ensureDriveToken(){
       return new Promise((resolve,reject)=>{
         if(driveToken){resolve(driveToken);return;}
-        if(GOOGLE_CLIENT_ID==='PEGAR_GOOGLE_CLIENT_ID'){reject(new Error('Falta configurar Google Client ID.'));return;}
         if(!tokenClient){
           tokenClient=google.accounts.oauth2.initTokenClient({
             client_id:GOOGLE_CLIENT_ID,
@@ -171,9 +213,11 @@
       if(!box)return;
       const {data}=await sb.from('products').select('*').eq('store_id',storeId).order('created_at',{ascending:false});
       if(!data||!data.length){box.innerHTML='<p style="color:#657069">Todavía no cargaste productos.</p>';return;}
-      box.innerHTML=data.map(p=>`<div class="my-product">
+      window._products=data;
+      box.innerHTML=data.map((p,i)=>`<div class="my-product">
         ${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'<img alt="">'}
         <div class="info"><strong>${esc(p.name)}</strong>${p.price!=null?` · $${Number(p.price).toLocaleString('es-AR')}`:''}<br><small style="color:#657069">${esc(p.description)||''}</small></div>
+        <button class="del" type="button" style="background:#e8f0fe;color:#1a56db" onclick="editProduct(${i})">Editar</button>
         <button class="del" type="button" onclick="deleteProduct('${p.id}','${storeId}')">Eliminar</button>
       </div>`).join('');
     }
