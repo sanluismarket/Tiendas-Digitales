@@ -26,11 +26,15 @@
   <footer class="footer"><strong>TuMarket</strong><br>Tiendas locales y pedidos por WhatsApp</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://accounts.google.com/gsi/client"></script>
   <script>
     const SUPABASE_URL='https://myukqlqmqajsdbuclpkw.supabase.co';
     const SUPABASE_ANON_KEY='sb_publishable_jD1FfilBEb5tTnVzNyh2yw_oFT1GTev';
     const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    const GOOGLE_CLIENT_ID='PEGAR_GOOGLE_CLIENT_ID';
     const grid=document.querySelector('.store-grid');
+    let driveToken=null;
+    let tokenClient=null;
 
     function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
 
@@ -94,7 +98,8 @@
           <label>Nombre del producto<input name="name" required></label>
           <label>Precio<input name="price" type="number" min="0" step="0.01" placeholder="0.00"></label>
           <label>Descripción<textarea name="description" rows="3"></textarea></label>
-          <label>URL de la imagen<input name="image_url" type="url" placeholder="https://..."></label>
+          <label>Foto del producto<input name="photo" type="file" accept="image/*"></label>
+          <label>…o URL de la imagen<input name="image_url" type="url" placeholder="https://..."></label>
           <button class="button button-green" type="submit">Agregar producto</button>
         </form>
         <div id="myProducts"></div>`;
@@ -104,12 +109,18 @@
         try{
           const f=new FormData(e.target);
           const price=f.get('price');
+          const photo=f.get('photo');
+          let imageUrl=f.get('image_url').trim()||null;
+          if(photo&&photo.size){
+            showMsg('Subiendo foto a Google Drive…',true);
+            imageUrl=await uploadToDrive(photo);
+          }
           const {error}=await sb.from('products').insert({
             store_id:store.id,
             name:f.get('name').trim(),
             price:price===''?null:Number(price),
             description:f.get('description').trim(),
-            image_url:f.get('image_url').trim()||null
+            image_url:imageUrl
           });
           if(error){showMsg(error.message,false);return;}
           e.target.reset();
@@ -117,6 +128,42 @@
         }catch(err){showMsg('Error inesperado: '+err.message,false);}
       });
       loadMyProducts(store.id);
+    }
+
+    function ensureDriveToken(){
+      return new Promise((resolve,reject)=>{
+        if(driveToken){resolve(driveToken);return;}
+        if(GOOGLE_CLIENT_ID==='PEGAR_GOOGLE_CLIENT_ID'){reject(new Error('Falta configurar Google Client ID.'));return;}
+        if(!tokenClient){
+          tokenClient=google.accounts.oauth2.initTokenClient({
+            client_id:GOOGLE_CLIENT_ID,
+            scope:'https://www.googleapis.com/auth/drive.file',
+            callback:res=>{
+              if(res.error){reject(new Error(res.error));return;}
+              driveToken=res.access_token;
+              resolve(driveToken);
+            }
+          });
+        }
+        tokenClient.requestAccessToken();
+      });
+    }
+
+    async function uploadToDrive(file){
+      const token=await ensureDriveToken();
+      const meta={name:file.name,mimeType:file.type||'image/jpeg'};
+      const boundary='td_boundary_'+Date.now();
+      const body=new Blob([
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
+        `--${boundary}\r\nContent-Type: ${meta.mimeType}\r\n\r\n`,
+        file,
+        `\r\n--${boundary}--`
+      ]);
+      const res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':`multipart/related; boundary=${boundary}`},body});
+      const json=await res.json();
+      if(!res.ok||!json.id)throw new Error(json.error?.message||'No se pudo subir a Drive.');
+      await fetch(`https://www.googleapis.com/drive/v3/files/${json.id}/permissions`,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'anyone'})});
+      return `https://drive.google.com/thumbnail?id=${json.id}&sz=w1000`;
     }
 
     async function loadMyProducts(storeId){
