@@ -7,6 +7,9 @@
   <style>
     :root{--green:#173f35;--orange:#ef743f;--paper:#f7f8f5;--line:#e5eae3}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:#17212b}button,a{font:inherit}a{text-decoration:none;color:inherit}.topbar{height:76px;padding:0 max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line)}.brand{font-size:24px;font-weight:900}.brand span{color:var(--orange)}.button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}.button-light{background:white;border:1px solid var(--line);color:var(--green)}.button-green{background:var(--green);color:white}.hero{max-width:1180px;min-height:460px;margin:auto;padding:70px 24px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center}.eyebrow{color:var(--orange);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}.hero h1{font-size:clamp(38px,5vw,66px);line-height:.98;letter-spacing:-3px;margin:12px 0}.hero p{max-width:600px;color:#657069;font-size:18px}.phone{width:260px;height:340px;margin:auto;border:10px solid var(--green);border-radius:36px;background:white;transform:rotate(3deg);box-shadow:20px 25px 45px #8d9c9020;padding:25px}.phone-banner{height:105px;border-radius:16px;background:#efb84d;padding:14px;font-weight:900}.phone-products{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.phone-products i{height:78px;border-radius:12px;background:#edf0ea}.directory{max-width:1180px;margin:auto;padding:40px 24px 80px}.directory h2{font-size:38px;margin:5px 0 24px}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{text-align:center;padding:50px;background:white;border-radius:16px;grid-column:1/-1}.modal{position:fixed;inset:0;z-index:20;background:#17251f99;padding:25px;overflow:auto}.panel{max-width:720px;margin:auto;background:var(--paper);border-radius:18px;padding:26px;position:relative}.close{position:absolute;right:18px;top:12px;border:0;background:transparent;font-size:30px;cursor:pointer}.card{background:white;border-radius:14px;padding:18px}.card label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;margin:10px 0}.card input,.card textarea{width:100%;border:1px solid #dde3da;border-radius:8px;padding:11px}.footer{background:var(--green);color:white;text-align:center;padding:35px}@media(max-width:800px){.hero{grid-template-columns:1fr}.phone{display:none}.store-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.store-grid{grid-template-columns:1fr}.hero h1{font-size:42px}.modal{padding:8px}.panel{padding:16px}}
   </style>
+  <style>
+    .store-card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.store-card h3{margin:0;font-size:20px}.store-card p{margin:0;color:#657069;font-size:14px;flex:1}.store-card a{color:var(--green);font-weight:800;font-size:14px}.auth-form label{display:block;margin:10px 0;font-weight:700}.auth-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:4px}.auth-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px}.msg.ok{background:#e7f4ec;color:#1c6b3c}.msg.err{background:#fdecea;color:#a12622}
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -22,13 +25,99 @@
   </main>
   <footer class="footer"><strong>TuMarket</strong><br>Tiendas locales y pedidos por WhatsApp</footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    function openPanel(){
+    const SUPABASE_URL='https://myukqlqmqajsdbuclpkw.supabase.co';
+    const SUPABASE_ANON_KEY='sb_publishable_jD1FfilBEb5tTnVzNyh2yw_oFT1GTev';
+    const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    const grid=document.querySelector('.store-grid');
+
+    function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
+
+    async function loadStores(){
+      const {data,error}=await sb.from('stores').select('name,slug,description,whatsapp').eq('active',true).order('created_at',{ascending:false});
+      if(error||!data||!data.length)return;
+      grid.innerHTML=data.map(s=>`<div class="store-card"><h3>${esc(s.name)}</h3><p>${esc(s.description)||'Sin descripción'}</p><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener">Pedir por WhatsApp →</a></div>`).join('');
+    }
+    loadStores();
+
+    function showMsg(text,ok){
+      document.querySelector('.msg')?.remove();
+      const p=document.createElement('p');p.className='msg '+(ok?'ok':'err');p.textContent=text;
+      document.querySelector('.panel').appendChild(p);
+    }
+
+    function authHTML(){
+      return `<span class="eyebrow">Panel vendedor</span><h1>Ingresá o creá tu cuenta</h1>
+        <form class="card auth-form" id="authForm">
+          <label>Email<input name="email" type="email" required></label>
+          <label>Contraseña<input name="password" type="password" required minlength="6"></label>
+          <div class="auth-row">
+            <button class="button button-green" type="submit" name="mode" value="in">Ingresar</button>
+            <button class="button button-light" type="submit" name="mode" value="up">Crear cuenta</button>
+          </div>
+        </form>`;
+    }
+
+    function storeFormHTML(){
+      return `<span class="eyebrow">Panel vendedor</span><h1>Creá tu tienda</h1>
+        <form class="card" id="storeForm">
+          <label>Nombre de la tienda<input name="name" required></label>
+          <label>Dirección pública<input name="slug" required placeholder="mi-negocio"></label>
+          <label>WhatsApp, con código de país<input name="whatsapp" required placeholder="549..."></label>
+          <label>Descripción<textarea name="description" rows="4"></textarea></label>
+          <button class="button button-green" type="submit">Guardar tienda</button>
+        </form>`;
+    }
+
+    function panelHTML(){
+      return `<section class="panel"><button class="close" type="button" onclick="this.closest('.modal').remove()">×</button><div id="panelBody"></div></section>`;
+    }
+
+    async function openPanel(){
       document.querySelector('.modal')?.remove();
       const modal=document.createElement('div'); modal.className='modal';
-      modal.innerHTML=`<section class="panel"><button class="close" type="button" onclick="this.closest('.modal').remove()">×</button><span class="eyebrow">Panel vendedor</span><h1>Creá tu tienda</h1><form class="card" id="storeForm"><label>Nombre de la tienda<input name="name" required></label><label>Dirección pública<input name="slug" required placeholder="mi-negocio"></label><label>WhatsApp, con código de país<input name="whatsapp" required placeholder="549..."></label><label>Descripción<textarea name="description" rows="4"></textarea></label><button class="button button-green" type="submit">Guardar tienda</button></form></section>`;
+      modal.innerHTML=panelHTML();
       document.body.appendChild(modal);
-      document.getElementById('storeForm').addEventListener('submit',event=>{event.preventDefault(); document.querySelector('.panel').insertAdjacentHTML('beforeend','<p class="card">La tienda quedó preparada. Falta conectar Supabase para guardarla online.</p>');});
+      const body=document.getElementById('panelBody');
+      const {data:{session}}=await sb.auth.getSession();
+      if(session){renderStoreForm(body);}else{renderAuth(body);}
+    }
+
+    function renderAuth(body){
+      body.innerHTML=authHTML();
+      document.getElementById('authForm').addEventListener('submit',async e=>{
+        e.preventDefault();
+        const f=new FormData(e.target);
+        const email=f.get('email'),password=f.get('password'),mode=e.submitter?.value||'in';
+        const {error}= mode==='up'
+          ? await sb.auth.signUp({email,password})
+          : await sb.auth.signInWithPassword({email,password});
+        if(error){showMsg(error.message,false);return;}
+        renderStoreForm(body);
+      });
+    }
+
+    function renderStoreForm(body){
+      body.innerHTML=storeFormHTML();
+      document.getElementById('storeForm').addEventListener('submit',async e=>{
+        e.preventDefault();
+        const f=new FormData(e.target);
+        const slug=String(f.get('slug')).toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
+        const {data:{user}}=await sb.auth.getUser();
+        const {error}=await sb.from('stores').insert({
+          owner_id:user.id,
+          name:f.get('name').trim(),
+          slug,
+          whatsapp:String(f.get('whatsapp')).replace(/\D/g,''),
+          description:f.get('description').trim(),
+          category:'General'
+        });
+        if(error){showMsg(error.message.includes('stores_slug_key')?'Ese enlace ya está en uso. Elegí otro.':error.message,false);return;}
+        showMsg('¡Tu tienda quedó guardada online!',true);
+        e.target.reset();
+        loadStores();
+      });
     }
   </script>
 </body>
