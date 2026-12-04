@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TuMarket · Tiendas Digitales</title>
+  <style>
+    :root{--green:#173f35;--orange:#ef743f;--paper:#f7f8f5;--line:#e5eae3}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:#17212b}button,a{font:inherit}a{text-decoration:none;color:inherit}.topbar{height:76px;padding:0 max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line)}.brand{font-size:24px;font-weight:900}.brand span{color:var(--orange)}.button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}.button-light{background:white;border:1px solid var(--line);color:var(--green)}.button-green{background:var(--green);color:white}.hero{max-width:1180px;min-height:460px;margin:auto;padding:70px 24px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center}.eyebrow{color:var(--orange);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}.hero h1{font-size:clamp(38px,5vw,66px);line-height:.98;letter-spacing:-3px;margin:12px 0}.hero p{max-width:600px;color:#657069;font-size:18px}.phone{width:260px;height:340px;margin:auto;border:10px solid var(--green);border-radius:36px;background:white;transform:rotate(3deg);box-shadow:20px 25px 45px #8d9c9020;padding:25px}.phone-banner{height:105px;border-radius:16px;background:#efb84d;padding:14px;font-weight:900}.phone-products{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.phone-products i{height:78px;border-radius:12px;background:#edf0ea}.directory{max-width:1180px;margin:auto;padding:40px 24px 80px}.directory h2{font-size:38px;margin:5px 0 24px}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{text-align:center;padding:50px;background:white;border-radius:16px;grid-column:1/-1}.modal{position:fixed;inset:0;z-index:20;background:#17251f99;padding:25px;overflow:auto}.panel{max-width:720px;margin:auto;background:var(--paper);border-radius:18px;padding:26px;position:relative}.close{position:absolute;right:18px;top:12px;border:0;background:transparent;font-size:30px;cursor:pointer}.card{background:white;border-radius:14px;padding:18px}.card label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;margin:10px 0}.card input,.card textarea{width:100%;border:1px solid #dde3da;border-radius:8px;padding:11px}.footer{background:var(--green);color:white;text-align:center;padding:35px}@media(max-width:800px){.hero{grid-template-columns:1fr}.phone{display:none}.store-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.store-grid{grid-template-columns:1fr}.hero h1{font-size:42px}.modal{padding:8px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">Tu<span>Market</span></a>
+    <button class="button button-light" type="button" onclick="openPanel()">Crear mi tienda</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div><span class="eyebrow">Tu comercio, tu espacio</span><h1>Crea tu tienda digital y vende por WhatsApp</h1><p>Publicá tus productos, agregá fotos desde Google Drive y compartí tu catálogo con tus clientes.</p><button class="button button-green" type="button" onclick="openPanel()">Crear mi tienda gratis</button></div>
+      <div class="phone"><div class="phone-banner">Mi tienda</div><div class="phone-products"><i></i><i></i><i></i><i></i></div></div>
+    </section>
+    <section class="directory"><span class="eyebrow">Descubrí</span><h2>Tiendas cercanas</h2><div class="store-grid"><div class="empty"><h3>Plataforma lista para usar</h3><p>El directorio se activará cuando se conecte Supabase.</p><button class="button button-green" type="button" onclick="openPanel()">Abrir panel vendedor</button></div></div></section>
+  </main>
+  <footer class="footer"><strong>TuMarket</strong><br>Tiendas locales y pedidos por WhatsApp</footer>
+
+  <script>
+    function openPanel(){
+      document.querySelector('.modal')?.remove();
+      const modal=document.createElement('div'); modal.className='modal';
+      modal.innerHTML=`<section class="panel"><button class="close" type="button" onclick="this.closest('.modal').remove()">×</button><span class="eyebrow">Panel vendedor</span><h1>Creá tu tienda</h1><form class="card" id="storeForm"><label>Nombre de la tienda<input name="name" required></label><label>Dirección pública<input name="slug" required placeholder="mi-negocio"></label><label>WhatsApp, con código de país<input name="whatsapp" required placeholder="549..."></label><label>Descripción<textarea name="description" rows="4"></textarea></label><button class="button button-green" type="submit">Guardar tienda</button></form></section>`;
+      document.body.appendChild(modal);
+      document.getElementById('storeForm').addEventListener('submit',event=>{event.preventDefault(); document.querySelector('.panel').insertAdjacentHTML('beforeend','<p class="card">La tienda quedó preparada. Falta conectar Supabase para guardarla online.</p>');});
+    }
+  </script>
+</body>
+</html>
