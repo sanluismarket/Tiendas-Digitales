@@ -8,7 +8,7 @@
     :root{--green:#173f35;--orange:#ef743f;--paper:#f7f8f5;--line:#e5eae3}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:#17212b}button,a{font:inherit}a{text-decoration:none;color:inherit}.topbar{height:76px;padding:0 max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line)}.brand{font-size:24px;font-weight:900}.brand span{color:var(--orange)}.button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}.button-light{background:white;border:1px solid var(--line);color:var(--green)}.button-green{background:var(--green);color:white}.hero{max-width:1180px;min-height:460px;margin:auto;padding:70px 24px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center}.eyebrow{color:var(--orange);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}.hero h1{font-size:clamp(38px,5vw,66px);line-height:.98;letter-spacing:-3px;margin:12px 0}.hero p{max-width:600px;color:#657069;font-size:18px}.phone{width:260px;height:340px;margin:auto;border:10px solid var(--green);border-radius:36px;background:white;transform:rotate(3deg);box-shadow:20px 25px 45px #8d9c9020;padding:25px}.phone-banner{height:105px;border-radius:16px;background:#efb84d;padding:14px;font-weight:900}.phone-products{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.phone-products i{height:78px;border-radius:12px;background:#edf0ea}.directory{max-width:1180px;margin:auto;padding:40px 24px 80px}.directory h2{font-size:38px;margin:5px 0 24px}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{text-align:center;padding:50px;background:white;border-radius:16px;grid-column:1/-1}.modal{position:fixed;inset:0;z-index:20;background:#17251f99;padding:25px;overflow:auto}.panel{max-width:720px;margin:auto;background:var(--paper);border-radius:18px;padding:26px;position:relative}.close{position:absolute;right:18px;top:12px;border:0;background:transparent;font-size:30px;cursor:pointer}.card{background:white;border-radius:14px;padding:18px}.card label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;margin:10px 0}.card input,.card textarea{width:100%;border:1px solid #dde3da;border-radius:8px;padding:11px}.footer{background:var(--green);color:white;text-align:center;padding:35px}@media(max-width:800px){.hero{grid-template-columns:1fr}.phone{display:none}.store-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.store-grid{grid-template-columns:1fr}.hero h1{font-size:42px}.modal{padding:8px}.panel{padding:16px}}
   </style>
   <style>
-    .store-card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.store-card h3{margin:0;font-size:20px}.store-card p{margin:0;color:#657069;font-size:14px;flex:1}.store-card a{color:var(--green);font-weight:800;font-size:14px}.auth-form label{display:block;margin:10px 0;font-weight:700}.auth-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:4px}.auth-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px}.msg.ok{background:#e7f4ec;color:#1c6b3c}.msg.err{background:#fdecea;color:#a12622}
+    .store-card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;cursor:pointer}.store-card:hover{border-color:var(--green)}.store-card h3{margin:0;font-size:20px}.store-card p{margin:0;color:#657069;font-size:14px;flex:1}.store-card a{color:var(--green);font-weight:800;font-size:14px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}.product-card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.product-card img{width:100%;height:140px;object-fit:cover;background:#edf0ea;display:block}.product-card .pc-body{padding:10px}.product-card h4{margin:0 0 4px;font-size:15px}.product-card .price{color:var(--orange);font-weight:900}.product-card p{margin:4px 0 0;color:#657069;font-size:13px}.my-product{display:flex;gap:12px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.my-product img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#edf0ea}.my-product .info{flex:1}.my-product .del{background:#fdecea;color:#a12622;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}.store-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.store-head small{color:#657069}.auth-form label{display:block;margin:10px 0;font-weight:700}.auth-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:4px}.auth-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px}.msg.ok{background:#e7f4ec;color:#1c6b3c}.msg.err{background:#fdecea;color:#a12622}
   </style>
 </head>
 <body>
@@ -35,9 +35,9 @@
     function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;}
 
     async function loadStores(){
-      const {data,error}=await sb.from('stores').select('name,slug,description,whatsapp').eq('active',true).order('created_at',{ascending:false});
+      const {data,error}=await sb.from('stores').select('id,name,slug,description,whatsapp').eq('active',true).order('created_at',{ascending:false});
       if(error||!data||!data.length)return;
-      grid.innerHTML=data.map(s=>`<div class="store-card"><h3>${esc(s.name)}</h3><p>${esc(s.description)||'Sin descripción'}</p><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener">Pedir por WhatsApp →</a></div>`).join('');
+      grid.innerHTML=data.map(s=>`<div class="store-card" onclick="openStore('${s.id}')"><h3>${esc(s.name)}</h3><p>${esc(s.description)||'Sin descripción'}</p><a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Pedir por WhatsApp →</a></div>`).join('');
     }
     loadStores();
 
@@ -81,7 +81,73 @@
       document.body.appendChild(modal);
       const body=document.getElementById('panelBody');
       const {data:{session}}=await sb.auth.getSession();
-      if(session){renderStoreForm(body);}else{renderAuth(body);}
+      if(session){await renderPanel(body);}else{renderAuth(body);}
+    }
+
+    async function renderPanel(body){
+      const {data:{session}}=await sb.auth.getSession();
+      const {data:store}=await sb.from('stores').select('*').eq('owner_id',session.user.id).maybeSingle();
+      if(!store){renderStoreForm(body);return;}
+      body.innerHTML=`<div class="store-head"><div><span class="eyebrow">Mi tienda</span><h1>${esc(store.name)}</h1><small>/${esc(store.slug)}</small></div><button class="button button-light" type="button" id="logoutBtn">Cerrar sesión</button></div>
+        <h3 style="margin-top:20px">Productos</h3>
+        <form class="card" id="productForm">
+          <label>Nombre del producto<input name="name" required></label>
+          <label>Precio<input name="price" type="number" min="0" step="0.01" placeholder="0.00"></label>
+          <label>Descripción<textarea name="description" rows="3"></textarea></label>
+          <label>URL de la imagen<input name="image_url" type="url" placeholder="https://..."></label>
+          <button class="button button-green" type="submit">Agregar producto</button>
+        </form>
+        <div id="myProducts"></div>`;
+      document.getElementById('logoutBtn').onclick=async()=>{await sb.auth.signOut();openPanel();};
+      document.getElementById('productForm').addEventListener('submit',async e=>{
+        e.preventDefault();
+        try{
+          const f=new FormData(e.target);
+          const price=f.get('price');
+          const {error}=await sb.from('products').insert({
+            store_id:store.id,
+            name:f.get('name').trim(),
+            price:price===''?null:Number(price),
+            description:f.get('description').trim(),
+            image_url:f.get('image_url').trim()||null
+          });
+          if(error){showMsg(error.message,false);return;}
+          e.target.reset();
+          loadMyProducts(store.id);
+        }catch(err){showMsg('Error inesperado: '+err.message,false);}
+      });
+      loadMyProducts(store.id);
+    }
+
+    async function loadMyProducts(storeId){
+      const box=document.getElementById('myProducts');
+      if(!box)return;
+      const {data}=await sb.from('products').select('*').eq('store_id',storeId).order('created_at',{ascending:false});
+      if(!data||!data.length){box.innerHTML='<p style="color:#657069">Todavía no cargaste productos.</p>';return;}
+      box.innerHTML=data.map(p=>`<div class="my-product">
+        ${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'<img alt="">'}
+        <div class="info"><strong>${esc(p.name)}</strong>${p.price!=null?` · $${Number(p.price).toLocaleString('es-AR')}`:''}<br><small style="color:#657069">${esc(p.description)||''}</small></div>
+        <button class="del" type="button" onclick="deleteProduct('${p.id}','${storeId}')">Eliminar</button>
+      </div>`).join('');
+    }
+
+    async function deleteProduct(id,storeId){
+      await sb.from('products').delete().eq('id',id);
+      loadMyProducts(storeId);
+    }
+
+    async function openStore(id){
+      document.querySelector('.modal')?.remove();
+      const modal=document.createElement('div'); modal.className='modal';
+      modal.innerHTML=panelHTML();
+      document.body.appendChild(modal);
+      const body=document.getElementById('panelBody');
+      body.innerHTML='<p>Cargando…</p>';
+      const {data:store}=await sb.from('stores').select('*').eq('id',id).single();
+      const {data:products}=await sb.from('products').select('*').eq('store_id',id).eq('active',true).order('created_at',{ascending:false});
+      body.innerHTML=`<div class="store-head"><div><span class="eyebrow">Tienda</span><h1>${esc(store.name)}</h1><small>${esc(store.description)||''}</small></div><button class="button button-light" type="button" onclick="this.closest('.modal').remove()">Cerrar</button></div>
+        <a class="button button-green" style="display:inline-block;margin-top:14px" href="https://wa.me/${esc(store.whatsapp)}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+        <div class="product-grid">${(products||[]).map(p=>`<div class="product-card">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'<img alt="">'}<div class="pc-body"><h4>${esc(p.name)}</h4>${p.price!=null?`<div class="price">$${Number(p.price).toLocaleString('es-AR')}</div>`:''}<p>${esc(p.description)||''}</p></div></div>`).join('')||'<p style="color:#657069">Esta tienda todavía no tiene productos.</p>'}</div>`;
     }
 
     function renderAuth(body){
