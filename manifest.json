@@ -1,0 +1,32 @@
+{
+  "name": "TuMarket · Tiendas Digitales",
+  "short_name": "TuMarket",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8f5",
+  "theme_color": "#173f35",
+  "description": "Crea tu tienda digital y vende por WhatsApp. Publicá tus productos y compartí tu catálogo con tus clientes.",
+  "categories": ["business", "shopping"],
+  "icons": [
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

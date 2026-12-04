@@ -5,3 +5,7 @@ dist/
 .DS_Store
 *.log
 client_secret*.json
+client_secret*.txt
+Link de la Web en Github.txt
+*.txt
+!README.md

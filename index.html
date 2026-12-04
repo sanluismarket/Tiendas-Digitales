@@ -4,17 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TuMarket · Tiendas Digitales</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192x192.png">
+  <link rel="apple-touch-icon" href="./icon-192x192.png">
+  <meta name="theme-color" content="#173f35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     :root{--green:#173f35;--orange:#ef743f;--paper:#f7f8f5;--line:#e5eae3}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:#17212b}button,a{font:inherit}a{text-decoration:none;color:inherit}.topbar{height:76px;padding:0 max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line)}.brand{font-size:24px;font-weight:900}.brand span{color:var(--orange)}.button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}.button-light{background:white;border:1px solid var(--line);color:var(--green)}.button-green{background:var(--green);color:white}.hero{max-width:1180px;min-height:460px;margin:auto;padding:70px 24px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center}.eyebrow{color:var(--orange);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}.hero h1{font-size:clamp(38px,5vw,66px);line-height:.98;letter-spacing:-3px;margin:12px 0}.hero p{max-width:600px;color:#657069;font-size:18px}.phone{width:260px;height:340px;margin:auto;border:10px solid var(--green);border-radius:36px;background:white;transform:rotate(3deg);box-shadow:20px 25px 45px #8d9c9020;padding:25px}.phone-banner{height:105px;border-radius:16px;background:#efb84d;padding:14px;font-weight:900}.phone-products{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.phone-products i{height:78px;border-radius:12px;background:#edf0ea}.directory{max-width:1180px;margin:auto;padding:40px 24px 80px}.directory h2{font-size:38px;margin:5px 0 24px}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{text-align:center;padding:50px;background:white;border-radius:16px;grid-column:1/-1}.modal{position:fixed;inset:0;z-index:20;background:#17251f99;padding:25px;overflow:auto}.panel{max-width:720px;margin:auto;background:var(--paper);border-radius:18px;padding:26px;position:relative}.close{position:absolute;right:18px;top:12px;border:0;background:transparent;font-size:30px;cursor:pointer}.card{background:white;border-radius:14px;padding:18px}.card label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;margin:10px 0}.card input,.card textarea{width:100%;border:1px solid #dde3da;border-radius:8px;padding:11px}.footer{background:var(--green);color:white;text-align:center;padding:35px}@media(max-width:800px){.hero{grid-template-columns:1fr}.phone{display:none}.store-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.store-grid{grid-template-columns:1fr}.hero h1{font-size:42px}.modal{padding:8px}.panel{padding:16px}}
   </style>
   <style>
-    .store-card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;cursor:pointer}.store-card:hover{border-color:var(--green)}.store-card h3{margin:0;font-size:20px}.store-card p{margin:0;color:#657069;font-size:14px;flex:1}.store-card a{color:var(--green);font-weight:800;font-size:14px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}.product-card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.product-card img{width:100%;height:140px;object-fit:cover;background:#edf0ea;display:block}.product-card .pc-body{padding:10px}.product-card h4{margin:0 0 4px;font-size:15px}.product-card .price{color:var(--orange);font-weight:900}.product-card p{margin:4px 0 0;color:#657069;font-size:13px}.my-product{display:flex;gap:12px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.my-product img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#edf0ea}.my-product .info{flex:1}.my-product .del{background:#fdecea;color:#a12622;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}.store-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.store-head small{color:#657069}.store-card .cover{width:100%;height:120px;object-fit:cover;border-radius:12px;background:#edf0ea;margin-bottom:4px}.store-cover{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:14px;background:#edf0ea}.product-card img{cursor:zoom-in}.lightbox{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}.lightbox img{max-width:95%;max-height:90vh;border-radius:12px;box-shadow:0 10px 40px #0008}.auth-form label{display:block;margin:10px 0;font-weight:700}.auth-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:4px}.auth-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px}.msg.ok{background:#e7f4ec;color:#1c6b3c}.msg.err{background:#fdecea;color:#a12622}
+    .brand{display:flex;align-items:center;gap:10px}.brand-logo{width:38px;height:38px;border-radius:10px;object-fit:cover}.top-actions{display:flex;gap:10px;align-items:center}.store-card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;cursor:pointer}.store-card:hover{border-color:var(--green)}.store-card h3{margin:0;font-size:20px}.store-card p{margin:0;color:#657069;font-size:14px;flex:1}.store-card a{color:var(--green);font-weight:800;font-size:14px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}.product-card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.product-card img{width:100%;height:140px;object-fit:cover;background:#edf0ea;display:block}.product-card .pc-body{padding:10px}.product-card h4{margin:0 0 4px;font-size:15px}.product-card .price{color:var(--orange);font-weight:900}.product-card p{margin:4px 0 0;color:#657069;font-size:13px}.my-product{display:flex;gap:12px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.my-product img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#edf0ea}.my-product .info{flex:1}.my-product .del{background:#fdecea;color:#a12622;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}.store-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.store-head small{color:#657069}.store-card .cover{width:100%;height:120px;object-fit:cover;border-radius:12px;background:#edf0ea;margin-bottom:4px}.store-cover{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:14px;background:#edf0ea}.product-card img{cursor:zoom-in}.lightbox{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}.lightbox img{max-width:95%;max-height:90vh;border-radius:12px;box-shadow:0 10px 40px #0008}.auth-form label{display:block;margin:10px 0;font-weight:700}.auth-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:4px}.auth-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px}.msg.ok{background:#e7f4ec;color:#1c6b3c}.msg.err{background:#fdecea;color:#a12622}
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./">Tu<span>Market</span></a>
-    <button class="button button-light" type="button" onclick="openPanel()">Crear mi tienda</button>
+    <a class="brand" href="./"><img class="brand-logo" src="./Logo%20de%20Tu%20Market.jpg" alt="TuMarket">Tu<span>Market</span></a>
+    <div class="top-actions">
+      <button class="button button-green" type="button" id="installBtn">Descargar app</button>
+      <button class="button button-light" type="button" onclick="openPanel()">Crear mi tienda</button>
+    </div>
   </header>
   <main>
     <section class="hero">
@@ -35,6 +45,44 @@
     const grid=document.querySelector('.store-grid');
     let driveToken=null;
     let tokenClient=null;
+    let deferredInstall=null;
+
+    window.addEventListener('beforeinstallprompt',e=>{
+      e.preventDefault();
+      deferredInstall=e;
+    });
+
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    }
+
+    function installInstructions(){
+      const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+      return isIOS
+        ? 'En iPhone/iPad: tocá el botón Compartir (el cuadrado con la flecha) y elegí «Agregar a pantalla de inicio».'
+        : 'En Android/Chrome: abrí el menú ⋮ del navegador y elegí «Instalar app» o «Agregar a pantalla principal».';
+    }
+
+    function showInstallHelp(){
+      document.querySelector('.modal')?.remove();
+      const modal=document.createElement('div');modal.className='modal';
+      modal.innerHTML=`<section class="panel"><button class="close" type="button" onclick="this.closest('.modal').remove()">×</button>
+        <span class="eyebrow">Descargar app</span><h1>Instalá TuMarket en tu dispositivo</h1>
+        <p style="color:#657069">${installInstructions()}</p>
+        <p style="color:#657069">La app se abrirá en pantalla completa, como una aplicación.</p>
+      </section>`;
+      document.body.appendChild(modal);
+    }
+
+    document.getElementById('installBtn').addEventListener('click',async()=>{
+      if(deferredInstall){
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall=null;
+        return;
+      }
+      showInstallHelp();
+    });
 
     function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML.replace(/"/g,'&quot;');}
 
